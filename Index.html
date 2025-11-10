@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Sound FEST (Versión Segura)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #111827; /* Gris oscuro casi negro (color de respaldo) */
+            color: #E5E7EB; /* Gris claro para el texto */
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: url('https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?q=80&w=2070&auto=format&fit=crop') center center / cover no-repeat;
+            filter: blur(8px) brightness(0.4);
+            -webkit-filter: blur(8px) brightness(0.4);
+            z-index: -1;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #F59E0B; /* Ámbar */
+            transition: width 0.3s ease;
+        }
+        .nav-link.active::after, .nav-link:hover::after {
+            width: 100%;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        
+        /* Contenedor para la tarjeta y el efecto hover */
+        .band-wrapper {
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        .band-wrapper:hover {
+            transform: translateY(-5px);
+        }
+
+        .card {
+            background-color: #1F2937; /* Gris un poco más claro */
+            border: 1px solid #374151;
+            transition: box-shadow 0.3s ease;
+            overflow: hidden; /* Importante para contener el pseudo-elemento */
+            position: relative; /* Necesario para el pseudo-elemento */
+        }
+        .band-wrapper:hover .card {
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .btn-primary {
+            background-color: #F59E0B;
+            color: #111827;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #D97706;
+        }
+        .btn-primary:disabled {
+            background-color: #4B5563;
+            color: #9CA3AF;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #374151;
+            color: #E5E7EB;
+            transition: background-color 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #4B5563;
+        }
+
+        /* --- ESTILOS PARA BRACKETS REVISADOS --- */
+        .bracket {
+            display: flex;
+            justify-content: center;
+            align-items: stretch; /* Estirar elementos para alinear conectores */
+            gap: 20px;
+        }
+        .round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 15px; /* Espaciado entre equipos */
+            width: 250px;
+        }
+        .round-semis {
+            gap: 80px; /* Espaciado específico para la ronda de 4 */
+        }
+        .team {
+            background: #1F2937;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #4B5563;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 52px; /* Altura mínima para consistencia */
+        }
+        .team-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden; /* Para truncar nombres largos */
+        }
+        .bracket-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0; /* Evita que el logo se encoja */
+            background-color: #374151; /* Color de fondo para logos que no cargan */
+        }
+        .round-final {
+            justify-content: center; /* Centrar el bloque final verticalmente */
+        }
+
+        /* Conector de Flecha */
+        .bracket-connector-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+        }
+        .triangle-right {
+            width: 0;
+            height: 0;
+            border-top: 25px solid transparent;
+            border-bottom: 25px solid transparent;
+            border-left: 50px solid #4B5563; /* Esto crea el triángulo */
+        }
+        
+        /* ESTILOS PARA LA FINAL (se mantienen y aplican al nuevo bloque) */
+        .final-block {
+            position: relative;
+            background: url('https://images.unsplash.com/photo-1598387993441-a364f854c3e1?q=80&w=1964&auto=format&fit=crop') center center / cover no-repeat;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 3px solid #F59E0B;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
+        }
+        .final-block::after {
+            content: 'Gran Final';
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 2px #F59E0B, 0 0 15px #D97706;
+            z-index: 5;
+        }
+        .final-block .team-wrapper {
+            background-color: rgba(17, 24, 39, 0.8);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #F59E0B;
+        }
+
+        .admin-controls {
+            display: none;
+        }
+        body.admin-mode .admin-controls {
+            display: inline-block;
+        }
+        .editable {
+            position: relative;
+        }
+        .edit-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #F59E0B;
+            color: #111827;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+            border: none;
+            z-index: 10;
+        }
+        .edit-btn:hover {
+            opacity: 1;
+        }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section.active {
+          animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Estilos para el formulario de inscripción */
+        .form-input, textarea.form-input {
+            background-color: #374151;
+            border: 1px solid #4B5563;
+            color: #E5E7EB;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .form-input:focus, textarea.form-input:focus {
+            outline: none;
+            border-color: #F59E0B;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+        }
+        #logo-preview, #photo-preview, #song-preview-box {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #4B5563;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #6B7280;
+            overflow: hidden;
+        }
+        #logo-preview { border-radius: 50%; }
+        #photo-preview, #song-preview-box { border-radius: 0.5rem; }
+
+        #logo-preview img, #photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .file-label {
+            cursor: pointer;
+            color: #F59E0B;
+            font-weight: bold;
+        }
+        .file-label:hover {
+            text-decoration: underline;
+        }
+        
+        /* Estilos para bandas no clasificadas */
+        .card.not-classified .card-content {
+            filter: grayscale(100%);
+            -webkit-filter: grayscale(100%);
+        }
+        .card.not-classified::after {
+            content: 'No Clasificado';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150%;
+            padding: 0.5rem 0;
+            background-color: rgba(220, 38, 38, 0.75);
+            color: white;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-align: center;
+            font-size: 1.25rem;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Ocultar la sección de noticias por defecto en pantallas grandes */
+        @media (min-width: 1024px) {
+            section#noticias {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-[#1F2937] p-8 rounded-lg shadow-xl w-full max-w-sm">
+            <h2 class="text-2xl font-bold text-center text-white mb-6">Acceso Administrador</h2>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-gray-300 mb-2">Usuario</label>
+                    <input type="text" id="username" class="w-full bg-[#374151] border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-gray-300 mb-2">Contraseña</label>
+                    <input type="password" id="password" class="w-full bg-[#374151] border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <button type="submit" class="w-full btn-primary py-2 rounded-lg">Entrar</button>
+                <button type="button" id="close-modal-btn" class="w-full btn-secondary py-2 rounded-lg mt-2">Cancelar</button>
+            </form>
+            <p id="login-error" class="text-red-500 text-center mt-4"></p>
+        </div>
+    </div>
+
+    <header class="bg-[#111827]/70 backdrop-blur-sm shadow-lg sticky top-0 z-40">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-8">
+                <a class="nav-link text-lg" data-target="noticias">Noticias</a>
+                <div id="logo-container" class="editable" style="width: 300px; height: 40px;">
+                    </div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <a class="nav-link text-lg active" data-target="info">Info</a>
+                <a class="nav-link text-lg" data-target="bandas">Bandas</a>
+                <a class="nav-link text-lg" data-target="campeonato">Campeonato</a>
+                <a class="nav-link text-lg" data-target="participa">Participa</a>
+                <a class="nav-link text-lg admin-controls" data-target="solicitudes" style="display: none;">Solicitudes</a>
+                <button id="export-xls-btn" class="admin-controls text-gray-400 hover:text-green-500 transition-colors" style="display: none;" title="Descargar listado de bandas (XLS)"><i class="fas fa-file-excel"></i> XLS</button>
+                <button id="admin-login-btn" class="text-gray-400 hover:text-amber-500 transition-colors" style="display: none;"><i class="fas fa-user-shield"></i> Admin</button>
+                <button id="admin-logout-btn" class="text-gray-400 hover:text-amber-500 transition-colors hidden"><i class="fas fa-sign-out-alt"></i> Salir</button>
+            </div>
+        </nav>
+    </header>
+
+    <div id="main-banner">
+        <img src="Banner2.jpg" alt="Banner del Black Sound FEST" class="w-full h-auto">
+    </div>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="info" class="section active">
+        </section>
+
+        <section id="bandas" class="section">
+             <div class="text-center mb-12">
+                <h2 class="text-5xl font-extrabold mb-4">Bandas Participantes</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">Conoce a los titanes que competirán en el campeonato y harán temblar los escenarios.</p>
+            </div>
+            <div class="flex justify-center items-center space-x-4 mb-8">
+                <span class="text-gray-400">Ordenar por:</span>
+                <button id="sort-by-inscription" class="btn-primary py-2 px-4 rounded-lg text-sm">Inscripción</button>
+                <button id="sort-by-name" class="btn-secondary py-2 px-4 rounded-lg text-sm">Nombre (A-Z)</button>
+            </div>
+            <div class="text-center mb-8 admin-controls">
+                <button id="add-band-btn" class="btn-primary py-2 px-6 rounded-lg inline-flex items-center">
+                    <i class="fas fa-plus mr-2"></i>Añadir Banda
+                </button>
+            </div>
+            <div id="bands-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
+        </section>
+
+        <section id="noticias" class="section lg:hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-extrabold mb-4">Últimas Noticias</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">Mantente al día con todas las novedades del festival.</p>
+            </div>
+            <div id="news-container-mobile" class="space-y-8 max-w-4xl mx-auto">
+                </div>
+        </section>
+        
+        <section id="campeonato" class="section">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-extrabold mb-4">Campeonato de Bandas</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">La batalla por la gloria ha comenzado. ¿Quién se alzará con la victoria?</p>
+            </div>
+            <div class="flex justify-center mb-8 border-b-2 border-gray-700">
+                 <button class="subnav-link py-4 px-6 text-lg font-semibold text-amber-500 border-b-4 border-transparent hover:text-amber-500 active" data-target="clasificacion">Fase de Clasificación</button>
+                 <button class="subnav-link py-4 px-6 text-lg font-semibold text-gray-400 border-b-4 border-transparent hover:text-amber-500" data-target="fase-final">Fase Final</button>
+            </div>
+            
+            <div id="clasificacion" class="sub-section active">
+                 <h3 class="text-3xl font-bold text-center mb-8">Clasificación</h3>
+                 <div class="max-w-5xl mx-auto mb-6 p-4 bg-gray-800/50 rounded-lg flex flex-col md:flex-row gap-4 items-center">
+                    <div class="relative flex-grow w-full md:w-auto">
+                        <input type="text" id="qualification-search" class="w-full form-input pl-10 pr-10" placeholder="Buscar por nombre...">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <button id="clear-search-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white hidden text-2xl font-bold leading-none cursor-pointer">&times;</button>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-gray-400">Ordenar por:</span>
+                        <button id="q-sort-default" class="btn-secondary py-2 px-4 rounded-lg text-sm">Defecto</button>
+                        <button id="q-sort-name" class="btn-secondary py-2 px-4 rounded-lg text-sm">Nombre (A-Z)</button>
+                        <button id="q-sort-status" class="btn-secondary py-2 px-4 rounded-lg text-sm">Estado</button>
+                    </div>
+                 </div>
+                 <div id="qualification-container" class="max-w-5xl mx-auto">
+                     </div>
+            </div>
+            
+            <div id="fase-final" class="sub-section" style="display:none;">
+                <h3 class="text-3xl font-bold text-center mb-8">Brackets de la Fase Final</h3>
+                <div id="bracket-container" class="bracket-wrapper overflow-x-auto p-4">
+                    </div>
+            </div>
+        </section>
+
+        <section id="participa" class="section">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-extrabold mb-4">Inscribe a tu Banda</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">¿Listos para hacer historia? Rellena el formulario y podríais ser los próximos en subir a nuestro escenario.</p>
+            </div>
+            
+            <div id="submission-container" class="max-w-3xl mx-auto card p-8 md:p-12 rounded-xl">
+                <form id="band-submission-form" novalidate>
+                    <div class="grid md:grid-cols-2 gap-x-6">
+                        <div class="mb-6">
+                            <label for="band-name" class="block text-lg font-bold text-gray-300 mb-2">Nombre de la Banda</label>
+                            <input type="text" id="band-name" name="band-name" class="w-full form-input" required>
+                        </div>
+                         <div class="mb-6">
+                            <label for="band-province" class="block text-lg font-bold text-gray-300 mb-2">Provincia</label>
+                            <select id="band-province" name="band-province" class="w-full form-input" required>
+                                <option value="" disabled selected>Selecciona una provincia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label for="band-email" class="block text-lg font-bold text-gray-300 mb-2">Email de Contacto</label>
+                        <input type="email" id="band-email" name="band-email" class="w-full form-input" placeholder="tu@email.com" required>
+                        <div class="flex justify-between items-center mt-1">
+                            <p class="text-xs text-gray-500">Usaremos este email para contactaros. No se admitirán varias bandas con el mismo email.</p>
+                            <p id="email-error" class="text-xs text-red-500 font-bold"></p>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <label for="band-bio" class="block text-lg font-bold text-gray-300 mb-2">Biografía</label>
+                        <textarea id="band-bio" name="band-bio" rows="4" class="w-full form-input" placeholder="Contadnos un poco sobre vosotros..." required maxlength="250"></textarea>
+                        <p class="text-xs text-gray-500 mt-1 text-right">Máximo 250 caracteres.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-8 mb-6 items-start">
+                        <div class="text-center">
+                             <label class="block text-lg font-bold text-gray-300 mb-2">Logo</label>
+                             <div class="flex flex-col items-center gap-4">
+                                <div id="logo-preview"><i class="fas fa-image fa-2x"></i></div>
+                                <div>
+                                    <label for="band-logo" class="file-label">Seleccionar...</label>
+                                    <input type="file" id="band-logo" name="band-logo" class="hidden" accept="image/*" required>
+                                    <p class="text-xs text-gray-500 mt-1">Máx 2MB.</p>
+                                    <p id="logo-error" class="text-red-500 text-xs mt-1"></p>
+                                </div>
+                             </div>
+                        </div>
+                        <div class="text-center">
+                             <label class="block text-lg font-bold text-gray-300 mb-2">Foto de la Banda</label>
+                             <div class="flex flex-col items-center gap-4">
+                                <div id="photo-preview"><i class="fas fa-users fa-2x"></i></div>
+                                <div>
+                                    <label for="band-photo" class="file-label">Seleccionar...</label>
+                                    <input type="file" id="band-photo" name="band-photo" class="hidden" accept="image/*" required>
+                                    <p class="text-xs text-gray-500 mt-1">Máx 3MB.</p>
+                                    <p id="photo-error" class="text-red-500 text-xs mt-1"></p>
+                                </div>
+                             </div>
+                        </div>
+                         <div class="text-center">
+                            <label class="block text-lg font-bold text-gray-300 mb-2">Canción (MP3)</label>
+                             <div class="flex flex-col items-center gap-4">
+                                <div id="song-preview-box"><i class="fas fa-music fa-2x"></i></div>
+                                <div>
+                                    <label for="band-song" class="file-label">Seleccionar...</label>
+                                    <input type="file" id="band-song" name="band-song" class="hidden" accept="audio/mpeg" required>
+                                    <p class="text-xs text-gray-500 mt-1">Máx 10MB.</p>
+                                    <p id="song-error" class="text-red-500 text-xs mt-1"></p>
+                                </div>
+                                <p id="song-file-name" class="text-sm text-gray-400 mt-2 truncate w-full"></p>
+                             </div>
+                        </div>
+                    </div>
+                    
+                    <div id="submission-error" class="text-red-500 text-center mb-4 font-semibold"></div>
+                    <div class="text-center mt-8">
+                        <button type="submit" id="submit-band-btn" class="btn-primary py-3 px-10 rounded-lg text-lg" disabled>
+                            <i class="fas fa-paper-plane mr-2"></i>Enviar Inscripción
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="submission-success" class="hidden text-center py-12">
+                    <i class="fas fa-check-circle text-green-500 fa-4x mb-4"></i>
+                    <h3 class="text-3xl font-bold text-white mb-2">¡Inscripción Recibida!</h3>
+                    <p class="text-gray-300">Gracias por participar. Nuestro equipo revisará vuestra solicitud. ¡Mucha suerte!</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="solicitudes" class="section admin-controls">
+            </section>
+
+    </main>
+    
+    <aside id="news-sidebar" class="hidden lg:block fixed top-0 right-0 h-full w-1/5 max-w-sm transform transition-transform duration-300 ease-in-out bg-[#1F2937]/90 backdrop-blur-md border-l border-gray-700 z-30 p-6 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6" style="padding-top: 5rem;">
+            <h2 class="text-3xl font-extrabold">Noticias</h2>
+            <button id="hide-news-btn" class="btn-secondary text-sm px-3 py-1 rounded-md">Ocultar</button>
+        </div>
+        <div id="news-container-desktop" class="space-y-8">
+            </div>
+    </aside>
+
+    <footer class="bg-[#111827] border-t border-gray-800 mt-16">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-400">
+            <p>&copy; 2025 Black Sound FEST. Todos los derechos reservados.</p>
+            <div class="mt-4 flex justify-center space-x-6">
+                <a href="https://www.blacksoundstudios.es/" target="_blank" class="hover:text-amber-500"><i class="fab fa-facebook fa-2x"></i></a>
+                <a href="#" class="hover:text-amber-500"><i class="fab fa-twitter fa-2x"></i></a>
+                <a href="#" class="hover:text-amber-500"><i class="fab fa-instagram fa-2x"></i></a>
+                <a href="#" class="hover:text-amber-500"><i class="fab fa-youtube fa-2x"></i></a>
+            </div>
+        </div>
+    </footer>
+
+
+<script type="module">
+// --- CONEXIÓN A FIREBASE (CON STORAGE) ---
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+// Tu configuración de Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyDa0SzueVQR8Q0Qxps8Q80w1rT4F3H56ILM",
+  authDomain: "bbdd-fest.firebaseapp.com",
+  projectId: "bbdd-fest",
+  storageBucket: "bbdd-fest.firebasestorage.app",
+  messagingSenderId: "431009554547",
+  appId: "1:431009554547:web:f5f5d7c3da561ba7030a06"
+};
+
+// Inicializar Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app); // Necesario para subir archivos
+
+// Referencia al documento único
+const festivalDocRef = doc(db, "festivalInfo", "mainData");
+// ===============================================================
+//  NUEVA ARQUITECTURA SEGURA - CONEXIÓN A LA API
+// ===============================================================
+
+// URL de la API que has desplegado en Render
+const API_BASE_URL = "https://blacksoundfest-api-real.onrender.com";
+let festivalData = {};
+let isAdmin = false;
+
+// ===============================================================
+//  LÓGICA DE AUTENTICACIÓN
+// ===============================================================
+function getToken() { return sessionStorage.getItem('admin_token'); }
+function setToken(token) { sessionStorage.setItem('admin_token', token); }
+function removeToken() { sessionStorage.removeItem('admin_token'); }
+
+function enableAdminMode() {
+    isAdmin = true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-login-btn').classList.add('hidden');
+    document.getElementById('admin-logout-btn').classList.remove('hidden');
+    renderAll(); // Vuelve a dibujar todo para mostrar los controles de admin
+}
+
+function disableAdminMode() {
+    isAdmin = false;
+    document.body.classList.remove('admin-mode');
+    document.getElementById('admin-login-btn').classList.remove('hidden');
+    document.getElementById('admin-logout-btn').classList.add('hidden');
+    renderAll(); // Vuelve a dibujar todo para ocultar los controles
+}
+
+async function handleLogin(event) {
+    event.preventDefault();
+    const form = event.target;
+    const username = form.username.value;
+    const password = form.password.value;
+    const errorP = document.getElementById('login-error');
+    errorP.textContent = '';
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        if (response.ok) {
+            const data = await response.json();
+            setToken(data.access_token);
+            enableAdminMode();
+            document.getElementById('login-modal').classList.add('hidden');
+        } else {
+            const errorData = await response.json();
+            errorP.textContent = errorData.detail || 'Error de autenticación.';
+        }
+    } catch (error) {
+        errorP.textContent = 'No se pudo conectar con el servidor.';
+    }
+}
+
+function handleLogout() {
+    removeToken();
+    disableAdminMode();
+    window.location.reload();
+}
+
+
+// --- FUNCIÓN PRINCIPAL DE CARGA DE DATOS ---
+async function loadDataFromAPI() {
+    try {
+        // CAMBIO CLAVE: Añadimos la opción { cache: 'no-cache' }
+        // para forzar al navegador a pedir siempre los datos más nuevos.
+        const response = await fetch(`${API_BASE_URL}/api/v1/data`, { cache: 'no-cache' });
+
+        if (!response.ok) throw new Error(`Error en la red: ${response.statusText}`);
+        festivalData = await response.json();
+        console.log("Datos cargados desde la API.", festivalData);
+        renderAll();
+    } catch (error) {
+        console.error("Error crítico al cargar datos:", error);
+        document.querySelector('main').innerHTML = `
+            <div class="text-center py-20">
+                <h2 class="text-3xl font-bold text-red-500">Error de Conexión</h2>
+                <p class="text-xl text-gray-400 mt-4">No se pudieron cargar los datos del festival. Por favor, inténtalo de nuevo más tarde.</p>
+            </div>`;
+    }
+}
+
+
+// ===============================================================
+//  EL RESTO DEL CÓDIGO (RENDERIZADO Y LÓGICA)
+//  Este código se mantiene prácticamente igual, pero ahora usa la
+//  variable 'festivalData' que se ha cargado desde la API.
+// ===============================================================
+
+let currentSortOrder = 'inscription';
+let qualificationSortOrder = 'default';
+let qualificationSearchTerm = '';
+let submissionsSortKey = 'id'; // Columna por la que se ordena la tabla de solicitudes
+let submissionsSortDir = 'asc'; // Dirección: 'asc' o 'desc'
+let submissionsStatusFilter = 'all';
+
+
+
+// --- RENDERIZADO DINÁMICO ---
+
+function renderLogo() {
+    const logoContainer = document.getElementById('logo-container');
+    if (festivalData.logoSVG) {
+        logoContainer.innerHTML = `
+            ${festivalData.logoSVG}
+            <button class="edit-btn admin-controls" onclick="editLogo(this)"><i class="fas fa-pencil-alt"></i></button>
+        `;
+    }
+}
+
+function renderInfo() {
+    const section = document.getElementById('info');
+    if (festivalData.info) {
+        section.innerHTML = `
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-extrabold mb-4 editable">
+                    <span data-key="info.title">${festivalData.info.title}</span>
+                    <button class="edit-btn admin-controls" onclick="editText(this, 'info.title')"><i class="fas fa-pencil-alt"></i></button>
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto editable">
+                    <span data-key="info.subtitle">${festivalData.info.subtitle}</span>
+                     <button class="edit-btn admin-controls" onclick="editText(this, 'info.subtitle')"><i class="fas fa-pencil-alt"></i></button>
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="editable">
+                    <img data-key="info.image1" src="${festivalData.info.image1}" alt="Festival en vivo" class="rounded-xl shadow-2xl w-full">
+                     <button class="edit-btn admin-controls" onclick="editImage(this, 'info.image1')"><i class="fas fa-image"></i></button>
+                </div>
+                <div class="space-y-6">
+                     <h3 class="text-3xl font-bold text-amber-500 editable">
+                        <span data-key="info.dateTitle">${festivalData.info.dateTitle}</span>
+                        <button class="edit-btn admin-controls" onclick="editText(this, 'info.dateTitle')"><i class="fas fa-pencil-alt"></i></button>
+                    </h3>
+                    <div class="text-lg text-gray-300 editable">
+                        <span data-key="info.dateContent">${festivalData.info.dateContent}</span>
+                        <button class="edit-btn admin-controls" onclick="editText(this, 'info.dateContent', true)"><i class="fas fa-pencil-alt"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="space-y-6">
+                    <h3 class="text-3xl font-bold text-amber-500 editable">
+                        <span data-key="info.conceptTitle">${festivalData.info.conceptTitle}</span>
+                         <button class="edit-btn admin-controls" onclick="editText(this, 'info.conceptTitle')"><i class="fas fa-pencil-alt"></i></button>
+                    </h3>
+                    <div class="text-lg text-gray-300 editable">
+                        <span data-key="info.conceptContent">${festivalData.info.conceptContent}</span>
+                         <button class="edit-btn admin-controls" onclick="editText(this, 'info.conceptContent', true)"><i class="fas fa-pencil-alt"></i></button>
+                    </div>
+                </div>
+                <div class="editable">
+                    <img data-key="info.image2" src="${festivalData.info.image2}" alt="Inscripciones" class="rounded-xl shadow-2xl w-full">
+                     <button class="edit-btn admin-controls" onclick="editImage(this, 'info.image2')"><i class="fas fa-image"></i></button>
+                </div>
+            </div>
+            <div class="text-center mt-16">
+                <button id="info-participa-btn" class="btn-primary py-3 px-10 rounded-lg text-lg">
+                    <i class="fas fa-guitar mr-2"></i>Participa
+                </button>
+            </div>
+        `;
+    }
+}
+
+function renderBands() {
+    const container = document.getElementById('bands-container');
+    container.innerHTML = '';
+    if (!festivalData.bands) return;
+
+    const sortByNameBtn = document.getElementById('sort-by-name');
+    const sortByInscriptionBtn = document.getElementById('sort-by-inscription');
+    if (sortByNameBtn && sortByInscriptionBtn) {
+        if (currentSortOrder === 'name') {
+            sortByNameBtn.classList.replace('btn-secondary', 'btn-primary');
+            sortByInscriptionBtn.classList.replace('btn-primary', 'btn-secondary');
+        } else {
+            sortByInscriptionBtn.classList.replace('btn-secondary', 'btn-primary');
+            sortByNameBtn.classList.replace('btn-primary', 'btn-secondary');
+        }
+    }
+    
+    let sortedBands = [...festivalData.bands];
+    if (currentSortOrder === 'name') {
+        sortedBands.sort((a, b) => a.name.localeCompare(b.name));
+    } else {
+        // Asumimos que los datos de la API vienen ordenados por ID/inscripción
+    }
+
+    sortedBands.filter(band => band.qualificationStatus !== 'Maqueta recibida' && band.qualificationStatus !== 'Maqueta no aprobada').forEach(band => {
+        const originalIndex = festivalData.bands.findIndex(originalBand => originalBand.id === band.id);
+        const wrapperDiv = document.createElement('div');
+        wrapperDiv.className = 'band-wrapper';
+        const cardDiv = document.createElement('div');
+        cardDiv.className = 'card rounded-lg flex flex-col h-full'; 
+        if (band.qualificationStatus === 'No clasificado') {
+            cardDiv.classList.add('not-classified');
+        }
+
+        let songPlayerHTML = '';
+        if (band.songUrl) {
+            const playerForUser = band.qualificationStatus !== 'No clasificado'
+                ? `<audio controls class="w-full user-view">
+                       <source src="${band.songUrl}" type="audio/mpeg">
+                       Your browser does not support the audio element.
+                   </audio>`
+                : `<div class="user-view text-center text-gray-500 italic p-3 border border-dashed border-gray-600 rounded-lg">Canción no disponible</div>`;
+            
+            const playerForAdmin = `<div class="admin-controls">
+                                        <audio controls class="w-full">
+                                            <source src="${band.songUrl}" type="audio/mpeg">
+                                        </audio>
+                                        <div class="text-center mt-2">
+                                            <button onclick="deleteSong(${originalIndex})" class="text-xs text-red-500 hover:text-red-400">Eliminar Canción</button>
+                                        </div>
+                                    </div>`;
+            songPlayerHTML = `<div class="mt-4">${playerForUser}${playerForAdmin}</div>`;
+        } else {
+             songPlayerHTML = `
+                <div class="mt-4 admin-controls">
+                    <button onclick="triggerUpload(${originalIndex})" class="btn-secondary w-full py-2 px-4 rounded-lg inline-flex items-center justify-center text-sm">
+                        <i class="fas fa-upload mr-2"></i>Subir Canción (MP3)
+                    </button>
+                    <div id="upload-progress-${originalIndex}" class="mt-2 text-xs text-center text-gray-400"></div>
+                </div>
+            `;
+        }
+        
+        cardDiv.innerHTML = `
+            <div class="card-content">
+                <div class="relative editable">
+                    <img src="${band.photo}" alt="Foto de ${band.name}" class="w-full h-48 object-cover object-top">
+                    <button class="edit-btn admin-controls" onclick="editImage(this, 'bands[${originalIndex}].photo')"><i class="fas fa-image"></i></button>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                     <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-2xl font-bold editable flex-grow">
+                            <span data-key="bands[${originalIndex}].name">${band.name}</span>
+                            <button class="edit-btn admin-controls" onclick="editText(this, 'bands[${originalIndex}].name')"><i class="fas fa-pencil-alt"></i></button>
+                        </h3>
+                        <button class="ml-4 admin-controls text-red-500 hover:text-red-400 transition-colors" onclick="deleteBand(${originalIndex})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                    <div class="text-gray-400 editable flex-grow">
+                        <span data-key="bands[${originalIndex}].bio">${band.bio}</span>
+                        <button class="edit-btn admin-controls" onclick="editText(this, 'bands[${originalIndex}].bio', true)"><i class="fas fa-pencil-alt"></i></button>
+                    </div>
+                    ${songPlayerHTML}
+                </div>
+            </div>
+        `;
+        wrapperDiv.appendChild(cardDiv);
+        container.appendChild(wrapperDiv);
+    });
+    toggleAdminView();
+}
+
+function renderNews() {
+    const desktopContainer = document.getElementById('news-container-desktop');
+    const mobileContainer = document.getElementById('news-container-mobile');
+    desktopContainer.innerHTML = '';
+    mobileContainer.innerHTML = '';
+    if (!festivalData.news) return;
+
+    festivalData.news.forEach((item, index) => {
+        const newsHTML = `
+            <div class="card p-6 rounded-lg">
+                <p class="text-amber-500 font-semibold mb-2 editable">
+                    <span data-key="news[${index}].date">${item.date}</span>
+                    <button class="edit-btn admin-controls" onclick="editText(this, 'news[${index}].date')"><i class="fas fa-pencil-alt"></i></button>
+                </p>
+                <h3 class="text-xl font-bold mb-2 editable">
+                    <span data-key="news[${index}].title">${festivalData.news[index].title}</span>
+                    <button class="edit-btn admin-controls" onclick="editText(this, 'news[${index}].title')"><i class="fas fa-pencil-alt"></i></button>
+                </h3>
+                <p class="text-gray-400 editable">
+                    <span data-key="news[${index}].content">${festivalData.news[index].content}</span>
+                    <button class="edit-btn admin-controls" onclick="editText(this, 'news[${index}].content', true)"><i class="fas fa-pencil-alt"></i></button>
+                </p>
+            </div>
+        `;
+        desktopContainer.innerHTML += newsHTML;
+        mobileContainer.innerHTML += newsHTML;
+    });
+}
+
+function renderQualification() {
+    const container = document.getElementById('qualification-container');
+    if (!festivalData.bands) {
+        container.innerHTML = '';
+        return;
+    }
+    const statusOrder = { "EN LA FINAL": 1, "En fase presencial": 2, "Maqueta aprobada": 3, "Maqueta recibida": 4, "Maqueta no aprobada": 5, "No clasificado": 6 };
+    
+    let processedBands = festivalData.bands
+        .map((band, index) => ({ ...band, originalIndex: index }))
+        .filter(band => band.name.toLowerCase().includes(qualificationSearchTerm.toLowerCase()));
+
+    if (qualificationSortOrder === 'name') {
+        processedBands.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (qualificationSortOrder === 'status') {
+        processedBands.sort((a, b) => statusOrder[a.qualificationStatus] - statusOrder[b.qualificationStatus]);
+    } else {
+        // Ya vienen ordenados por defecto
+    }
+
+    ['default', 'name', 'status'].forEach(type => {
+        const btn = document.getElementById(`q-sort-${type}`);
+        if (btn) {
+            if (qualificationSortOrder === type) {
+                btn.classList.replace('btn-secondary', 'btn-primary');
+            } else {
+                btn.classList.replace('btn-primary', 'btn-secondary');
+            }
+        }
+    });
+
+    container.innerHTML = `
+        <div class="bg-[#1F2937] rounded-lg shadow-md overflow-hidden">
+            ${processedBands.map(band => {
+                const index = band.originalIndex;
+                return `
+                <div class="flex items-center justify-between p-4 border-b border-gray-700 last:border-b-0 hover:bg-gray-800 transition-colors">
+                    <div class="flex items-center gap-4">
+                        <div class="editable">
+                            <img src="${band.logo}" alt="Logo ${band.name}" class="h-10 w-10 object-cover rounded-full">
+                            <button class="edit-btn admin-controls" onclick="editImage(this, 'bands[${index}].logo')"><i class="fas fa-image"></i></button>
+                        </div>
+                        <div>
+                            <span class="font-bold text-lg editable">
+                                <span data-key="bands[${index}].name">${band.name}</span>
+                                <button class="edit-btn admin-controls" onclick="editText(this, 'bands[${index}].name')"><i class="fas fa-pencil-alt"></i></button>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="admin-controls">
+                        <select class="bg-gray-700 border border-gray-600 rounded px-2 py-1" onchange="updateStatus(${index}, this.value)">
+                            ${Object.keys(statusOrder).map(s => `<option value="${s}" ${band.qualificationStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="user-view">
+                         <span class="px-3 py-1 text-sm font-semibold rounded-full ${
+                            band.qualificationStatus === 'EN LA FINAL' ? 'bg-green-500 text-green-900' :
+                            band.qualificationStatus === 'No clasificado' ? 'bg-red-500 text-white' :
+                            band.qualificationStatus === 'Maqueta no aprobada' ? 'bg-blue-500 text-blue-900' : // <-- LÍNEA AÑADIDA
+                            band.qualificationStatus === 'Maqueta recibida' ? 'bg-gray-200 text-gray-800' :
+                            band.qualificationStatus === 'Maqueta aprobada' ? 'bg-yellow-100 text-yellow-900' :
+                            'bg-yellow-400 text-yellow-900'
+                         }">${band.qualificationStatus}</span>
+                    </div>
+                </div>
+            `}).join('')}
+        </div>
+    `;
+    toggleAdminView();
+}
+
+function renderBracket() {
+    const container = document.getElementById('bracket-container');
+    if (!festivalData.bracket || !festivalData.bands) {
+        container.innerHTML = '<p class="text-center text-gray-400">Aún no hay datos del campeonato.</p>';
+        return;
+    }
+    
+    const { octoFinals, semiFinals, final } = festivalData.bracket;
+
+    if (!octoFinals) {
+        container.innerHTML = '<p class="text-center text-gray-400">Aún no hay bandas clasificadas para la fase final.</p>';
+        return;
+    }
+
+    const createTeamHTML = (teamName) => {
+        if (!teamName || teamName === '---') {
+            return `<span>---</span>`;
+        }
+        const band = festivalData.bands.find(b => b.name === teamName);
+        const logoSrc = band ? band.logo : 'https://placehold.co/32x32/374151/E5E7EB?text=?';
+        return `
+            <div class="team-info">
+                <img src="${logoSrc}" alt="Logo de ${teamName}" class="bracket-logo">
+                <span class="truncate">${teamName}</span>
+            </div>
+        `;
+    };
+    
+    const octoFinalsWinners = octoFinals.map(match => match.winner).filter(Boolean);
+
+    const octoTeams = octoFinals.flatMap((match, i) => [
+        { team: match.team1, matchIndex: i },
+        { team: match.team2, matchIndex: i }
+    ]);
+
+    const octoFinalsHTML = octoTeams.map(item => {
+        const teamName = item.team || '---';
+        const isWinner = octoFinalsWinners.includes(teamName);
+        
+        let adminButton = '';
+        if (teamName !== '---') {
+            if (isWinner) {
+                adminButton = `<button title="Anular ganador" class="text-xs bg-green-600 text-white px-2 py-1 rounded" onclick="updateWinner(${item.matchIndex}, 'octoFinals', '${teamName}')">✓</button>`;
+            } else {
+                adminButton = `<button title="Avanzar a la siguiente ronda" class="text-xs bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 rounded" onclick="updateWinner(${item.matchIndex}, 'octoFinals', '${teamName}')">→</button>`;
+            }
+        }
+        return `<div class="team">${createTeamHTML(teamName)}<div class="admin-controls">${adminButton}</div></div>`;
+    }).join('');
+
+    // --- INICIO DE LAS CORRECCIONES PARA SEMIFINALES ---
+    
+    const semiFinalsWinners = semiFinals.map(match => match.winner).filter(Boolean);
+
+    const semiTeams = semiFinals.flatMap((match, i) => [
+        { team: match.team1, matchIndex: i },
+        { team: match.team2, matchIndex: i }
+    ]);
+
+    const semiFinalsHTML = semiTeams.map(item => {
+        const teamName = item.team || '---';
+        const isWinner = semiFinalsWinners.includes(teamName); // Lógica de "piscina"
+
+        let adminButton = '';
+        if (teamName !== '---') {
+            if (isWinner) {
+                // Onclick corregido para pasar el nombre de la banda
+                adminButton = `<button title="Anular ganador" class="text-xs bg-green-600 text-white px-2 py-1 rounded" onclick="updateWinner(${item.matchIndex}, 'semiFinals', '${teamName}')">✓</button>`;
+            } else {
+                adminButton = `<button title="Avanzar a la final" class="text-xs bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 rounded" onclick="updateWinner(${item.matchIndex}, 'semiFinals', '${teamName}')">→</button>`;
+            }
+        }
+        return `<div class="team">${createTeamHTML(teamName)}<div class="admin-controls">${adminButton}</div></div>`;
+    }).join('');
+    
+    // --- FIN DE LAS CORRECCIONES ---
+
+    const finalMatch = final[0];
+    const finalTeam1 = finalMatch.team1 || '---';
+    const finalTeam2 = finalMatch.team2 || '---';
+    const options = [finalTeam1, finalTeam2].filter(t => t && t !== '---');
+
+    const finalHTML = `
+        <div class="final-block">
+            <div class="team-wrapper">
+                <div class="team">${createTeamHTML(finalTeam1)}</div>
+                <div class="team mt-4">${createTeamHTML(finalTeam2)}</div>
+                 <div class="admin-controls text-center mt-4">
+                    <select class="bg-gray-700 border-gray-600 text-sm p-2 rounded w-full" onchange="updateWinner(0, 'final', this.value)">
+                        <option value="">Ganador Final...</option>
+                        ${options.map(opt => `<option value="${opt}" ${finalMatch.winner === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+        </div>
+    `;
+
+    container.innerHTML = `
+    <div class="bracket">
+        <div class="round round-octos">${octoFinalsHTML}</div>
+        <div class="bracket-connector-arrow"><div class="triangle-right"></div></div>
+        <div class="round round-semis">${semiFinalsHTML}</div>
+        <div class="bracket-connector-arrow"><div class="triangle-right"></div></div>
+        <div class="round round-final">${finalHTML}</div>
+    </div>
+    `;
+    toggleAdminView();
+}
+
+function handleStatusFilterChange(selectElement) { // La función que añadimos antes
+    submissionsStatusFilter = selectElement.value;
+    renderSubmissions();
+}
+function clearStatusFilterAndRender() {
+    submissionsStatusFilter = 'all';
+    renderSubmissions();
+}
+
+
+function renderSubmissions() {
+    const container = document.getElementById('solicitudes');
+    if (!festivalData.bands) {
+        container.innerHTML = '';
+        return;
+    }
+    container.innerHTML = `
+        <div class="text-center mb-12">
+            <h2 class="text-5xl font-extrabold mb-4">Gestionar Bandas</h2>
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto">Panel de control para ver el estado de todas las bandas, modificar su clasificación y gestionar su participación.</p>
+        </div>
+        <div id="submissions-list" class="space-y-4 max-w-6xl mx-auto"></div>
+    `;
+
+    const listContainer = document.getElementById('submissions-list');
+    let allBands = festivalData.bands.map((band, index) => ({...band, originalIndex: index}));
+
+    if (submissionsStatusFilter !== 'all') {
+        allBands = allBands.filter(band => band.qualificationStatus === submissionsStatusFilter);
+    }
+
+    if (allBands.length === 0) {
+        listContainer.innerHTML = '<div class="card p-8 text-center"><p class="text-gray-400 text-lg">No hay bandas que coincidan con el filtro actual.</p></div>';
+        if (submissionsStatusFilter !== 'all') {
+             // --- INICIO DE LA CORRECCIÓN EN EL ONCLICK ---
+             listContainer.innerHTML += `<div class="text-center mt-4"><button class="btn-secondary py-2 px-4 rounded-lg" onclick="clearStatusFilterAndRender()">Mostrar Todas</button></div>`;
+             // --- FIN DE LA CORRECCIÓN EN EL ONCLICK ---
+        }
+        return;
+    }
+
+    allBands.sort((a, b) => {
+        let valA, valB;
+        switch (submissionsSortKey) {
+            case 'name': valA = a.name.toLowerCase(); valB = b.name.toLowerCase(); break;
+            case 'status': valA = a.qualificationStatus.toLowerCase(); valB = b.qualificationStatus.toLowerCase(); break;
+            case 'rating': valA = a.rating === null ? -1 : a.rating; valB = b.rating === null ? -1 : b.rating; break;
+            default: valA = a.id; valB = b.id; break;
+        }
+        if (valA < valB) return submissionsSortDir === 'asc' ? -1 : 1;
+        if (valA > valB) return submissionsSortDir === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    const sortIcon = (key) => {
+        if (submissionsSortKey !== key) return `<i class="fas fa-sort text-gray-500 ml-2"></i>`;
+        return submissionsSortDir === 'asc' 
+            ? `<i class="fas fa-sort-up text-amber-500 ml-2"></i>` 
+            : `<i class="fas fa-sort-down text-amber-500 ml-2"></i>`;
+    };
+    
+    const statusOptions = ["Maqueta recibida", "Maqueta aprobada", "Maqueta no aprobada", "En fase presencial", "EN LA FINAL", "No clasificado"];
+    const statusFilterHTML = `
+        <div class="flex flex-col">
+            <div class="cursor-pointer hover:text-white" onclick="sortSubmissions('status')">Estado ${sortIcon('status')}</div>
+            <select class="mt-2 text-xs bg-gray-700 border border-gray-600 rounded p-1" onchange="handleStatusFilterChange(this)">
+                <option value="all">-- Todos --</option>
+                ${statusOptions.map(s => `<option value="${s}" ${submissionsStatusFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+        </div>
+    `;
+
+    listContainer.innerHTML = `
+        <div class="hidden md:grid grid-cols-7 gap-4 items-center p-4 text-gray-400 font-bold uppercase text-sm border-b border-gray-700">
+            <div class="col-span-2 cursor-pointer hover:text-white" onclick="sortSubmissions('name')">Banda ${sortIcon('name')}</div>
+            <div class="col-span-2">Canción</div>
+            <div>${statusFilterHTML}</div>
+            <div class="cursor-pointer hover:text-white" onclick="sortSubmissions('rating')">Nota ${sortIcon('rating')}</div>
+            <div>Acciones</div>
+        </div>
+    `;
+
+    listContainer.innerHTML += allBands.map(band => {
+        const statusOptionsSelect = ["Maqueta recibida", "Maqueta aprobada", "Maqueta no aprobada", "En fase presencial", "EN LA FINAL", "No clasificado"];
+        let ratingHTML = '<div class="text-center text-gray-600">-</div>';
+        if (band.qualificationStatus === 'No clasificado' || band.qualificationStatus === 'Maqueta no aprobada') {
+            let stars = '';
+            
+            const isNotApproved = band.qualificationStatus === 'Maqueta no aprobada';
+
+            const starColorClass = isNotApproved ? 'text-purple-400' : 'text-amber-400';
+            const starHoverClass = isNotApproved ? 'hover:text-purple-300' : 'hover:text-amber-300';
+
+            for (let i = 1; i <= 5; i++) {
+                const starClass = i <= (band.rating || 0) ? `fas fa-star ${starColorClass}` : 'far fa-star text-gray-500';
+                stars += `<i class="${starClass} cursor-pointer ${starHoverClass}" onclick="updateRating(${band.originalIndex}, ${i})"></i>`;
+            }
+            ratingHTML = `<div class="flex justify-center items-center text-2xl gap-1">${stars}</div>`;
+        }
+        return `
+        <div class="card p-4 rounded-lg grid grid-cols-1 md:grid-cols-7 items-center gap-4">
+            <div class="col-span-2 flex items-center gap-4">
+                <img src="${band.logo}" alt="Logo de ${band.name}" class="w-16 h-16 rounded-full object-cover border-2 border-gray-600">
+                <div>
+                    <h3 class="text-xl font-bold text-white">${band.name}</h3>
+                    <p class="text-sm text-gray-400">${band.province || 'Sin provincia'}</p>
+                </div>
+            </div>
+            <div class="col-span-2">
+                ${band.songUrl ? `<audio controls controlsList="nodownload" class="w-full h-10"><source src="${band.songUrl}" type="audio/mpeg"></audio>` : `<p class="text-sm text-center text-gray-500 italic">Canción no disponible</p>`}
+            </div>
+            <div class="w-full">
+                <select class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-white" onchange="updateStatus(${band.originalIndex}, this.value)">
+                    ${statusOptionsSelect.map(s => `<option value="${s}" ${band.qualificationStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+            </div>
+            <div>${ratingHTML}</div>
+            <div class="text-center">
+                <button class="text-gray-500 hover:text-red-500 transition-colors text-2xl" title="Eliminar banda permanentemente" onclick="deleteBand(${band.originalIndex})">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </div>
+    `}).join('');
+}
+/**
+ * Valida el tamaño de un archivo seleccionado en un input.
+ * Muestra un mensaje de error si el archivo excede el tamaño máximo.
+ * @param {HTMLInputElement} fileInput - El elemento input de tipo 'file'.
+ * @param {HTMLElement} errorElement - El elemento donde se mostrará el mensaje de error.
+ * @param {number} maxSizeMB - El tamaño máximo permitido en Megabytes (MB).
+ * @returns {boolean} - Devuelve true si el archivo es válido, false si excede el límite.
+ */
+function validateFileSize(fileInput, errorElement, maxSizeMB) {
+  const file = fileInput.files[0];
+  // Si no hay archivo (ej: el usuario cancela la selección), no hay nada que validar.
+  if (!file) {
+    errorElement.textContent = '';
+    return true;
+  }
+
+  const maxSizeInBytes = maxSizeMB * 1024 * 1024;
+
+  if (file.size > maxSizeInBytes) {
+    // El archivo es demasiado grande, mostramos el error.
+    errorElement.textContent = `El archivo supera el límite de ${maxSizeMB}MB.`;
+    return false;
+  } else {
+    // El archivo tiene un tamaño correcto, nos aseguramos de que no haya mensaje de error.
+    errorElement.textContent = '';
+    return true;
+  }
+}
+
+
+// --- NAVEGACIÓN Y UTILIDADES ---
+document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('play', (event) => {
+        if (event.target.tagName === 'AUDIO') {
+            const allAudioPlayers = document.querySelectorAll('audio');
+            allAudioPlayers.forEach(audio => {
+                if (audio !== event.target) {
+                    audio.pause();
+                }
+            });
+        }
+    }, true);
+// ===============================================================
+//  INICIO: LÓGICA MEJORADA PARA URL SECRETA DE ADMIN
+// ===============================================================
+
+// Creamos una función para centralizar la lógica
+function checkAdminHash() {
+    if (window.location.hash === '#admin') {
+        document.getElementById('login-modal').classList.remove('hidden');
+        // Limpiamos la URL para que no se vea la palabra clave
+        history.pushState("", document.title, window.location.pathname + window.location.search);
+    }
+}
+
+// 1. Comprobamos el hash cuando la página carga por primera vez
+checkAdminHash();
+
+// 2. Y añadimos un "vigilante" que compruebe si el hash cambia en cualquier momento
+window.addEventListener('hashchange', checkAdminHash);
+
+// ===============================================================
+//  FIN: LÓGICA MEJORADA
+// ===============================================================   
+
+
+// ===============================================================
+    //  INICIO: LÓGICA DE AUTENTICACIÓN A AÑADIR
+    // ===============================================================
+    // 1. Configurar los Listeners de Autenticación
+    document.getElementById('admin-login-btn').addEventListener('click', () => {
+        document.getElementById('login-modal').classList.remove('hidden');
+        document.getElementById('login-error').textContent = '';
+    });
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+        document.getElementById('login-modal').classList.add('hidden');
+    });
+    document.getElementById('login-form').addEventListener('submit', handleLogin);
+    document.getElementById('admin-logout-btn').addEventListener('click', handleLogout);
+    document.getElementById('export-xls-btn').addEventListener('click', exportBandsToXLS); // <-- LÍNEA AÑADIDA
+
+    // 2. Comprobar si ya existe un token para restaurar la sesión de admin
+    if (getToken()) {
+        enableAdminMode();
+    }
+    // ===============================================================
+    //  FIN: LÓGICA DE AUTENTICACIÓN A AÑADIR
+    // ===============================================================
+
+    // La siguiente línea ya la tienes, es para que veas dónde va el código:
+    // await loadDataFromAPI();
+
+    // La carga de datos ahora se inicia desde la API
+    await loadDataFromAPI(); 
+
+    const provinceSelect = document.getElementById('band-province');
+    if (provinceSelect) {
+        const provinces = ["Álava", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz", "Barcelona", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón", "Ciudad Real", "Córdoba", "La Coruña", "Cuenca", "Gerona", "Granada", "Guadalajara", "Guipúzcoa", "Huelva", "Huesca", "Islas Baleares", "Jaén", "León", "Lérida", "Lugo", "Madrid", "Málaga", "Murcia", "Navarra", "Orense", "Palencia", "Las Palmas", "Pontevedra", "La Rioja", "Salamanca", "Segovia", "Sevilla", "Soria", "Tarragona", "Santa Cruz de Tenerife", "Teruel", "Toledo", "Valencia", "Valladolid", "Vizcaya", "Zamora", "Zaragoza", "Ceuta", "Melilla"];
+        provinces.forEach(p => {
+            const option = document.createElement('option');
+            option.value = p;
+            option.textContent = p;
+            provinceSelect.appendChild(option);
+        });
+    }
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const mainSections = document.querySelectorAll('main .section');
+    const subNavLinks = document.querySelectorAll('.subnav-link');
+    const subSections = document.querySelectorAll('.sub-section');
+    const newsSidebar = document.getElementById('news-sidebar');
+    const hideNewsBtn = document.getElementById('hide-news-btn');
+    const newsNavLink = document.querySelector('.nav-link[data-target="noticias"]');
+    const mainBanner = document.getElementById('main-banner');
+
+    function closeNewsSidebar() {
+        newsSidebar.classList.add('translate-x-full');
+        newsNavLink.classList.remove('active');
+    }
+    
+    function openNewsSidebar() {
+        newsSidebar.classList.remove('translate-x-full');
+        newsNavLink.classList.add('active');
+    }
+
+    if (window.innerWidth >= 1024) {
+        openNewsSidebar();
+    }
+    
+    async function switchTab(targetLink) { // <-- Se convierte en 'async'
+        const targetId = targetLink.dataset.target;
+
+        // AÑADIDO: Si el destino es "Solicitudes", recargamos los datos antes de mostrar nada.
+        if (targetId === 'solicitudes') {
+            console.log("Recargando datos para la sección de Solicitudes...");
+            await loadDataFromAPI();
+        }
+    
+        // --- El resto del código es el que ya tenías ---
+        if (targetId === 'noticias' && window.innerWidth >= 1024) {
+            if (newsSidebar.classList.contains('translate-x-full')) {
+                openNewsSidebar();
+            } else {
+                closeNewsSidebar();
+            }
+            return;
+        }
+    
+        if (targetId === 'info') {
+            mainBanner.style.display = 'block';
+        } else {
+            mainBanner.style.display = 'none';
+        }
+    
+        navLinks.forEach(link => link.classList.remove('active'));
+        targetLink.classList.add('active');
+    
+        if (window.innerWidth >= 1024 && !newsSidebar.classList.contains('translate-x-full')) {
+            newsNavLink.classList.add('active');
+        }
+
+        mainSections.forEach(section => {
+            section.style.display = 'none';
+            section.classList.remove('active');
+            if (section.id === targetId) {
+                section.style.display = 'block';
+                setTimeout(()=> section.classList.add('active'), 10);
+            }
+        });
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchTab(e.currentTarget);
+        });
+    });
+
+    hideNewsBtn.addEventListener('click', closeNewsSidebar);
+
+    subNavLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            subNavLinks.forEach(l => {
+                l.classList.remove('active', 'text-amber-500');
+                l.classList.add('text-gray-400');
+            });
+            const clickedLink = e.currentTarget;
+            clickedLink.classList.remove('text-gray-400');
+            clickedLink.classList.add('active', 'text-amber-500');
+            const targetId = clickedLink.dataset.target;
+            subSections.forEach(section => {
+                section.style.display = (section.id === targetId) ? 'block' : 'none';
+            });
+        });
+    });
+    
+    document.getElementById('add-band-btn').addEventListener('click', addBand);
+    const sortByNameBtn = document.getElementById('sort-by-name');
+    const sortByInscriptionBtn = document.getElementById('sort-by-inscription');
+
+    if(sortByNameBtn && sortByInscriptionBtn) {
+        sortByNameBtn.addEventListener('click', () => {
+            if (currentSortOrder !== 'name') {
+                currentSortOrder = 'name';
+                renderBands();
+            }
+        });
+        sortByInscriptionBtn.addEventListener('click', () => {
+            if (currentSortOrder !== 'inscription') {
+                currentSortOrder = 'inscription';
+                renderBands();
+            }
+        });
+    }
+
+    const qSearch = document.getElementById('qualification-search');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const qSortDefault = document.getElementById('q-sort-default');
+    const qSortName = document.getElementById('q-sort-name');
+    const qSortStatus = document.getElementById('q-sort-status');
+
+    qSearch.addEventListener('input', (e) => {
+        qualificationSearchTerm = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !qualificationSearchTerm);
+        renderQualification();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+        qSearch.value = '';
+        qualificationSearchTerm = '';
+        clearSearchBtn.classList.add('hidden');
+        renderQualification();
+    });
+
+    qSortDefault.addEventListener('click', () => { qualificationSortOrder = 'default'; renderQualification(); });
+    qSortName.addEventListener('click', () => { qualificationSortOrder = 'name'; renderQualification(); });
+    qSortStatus.addEventListener('click', () => { qualificationSortOrder = 'status'; renderQualification(); });
+    
+    const infoSection = document.getElementById('info');
+    if (infoSection) {
+        infoSection.addEventListener('click', (e) => {
+            const participaBtn = e.target.closest('#info-participa-btn');
+            if (participaBtn) {
+                const participaNavLink = document.querySelector('.nav-link[data-target="participa"]');
+                if (participaNavLink) {
+                    participaNavLink.click();
+                    const participaSection = document.getElementById('participa');
+                    if (participaSection) {
+                        participaSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            }
+        });
+    }
+
+    const submissionForm = document.getElementById('band-submission-form');
+    if(submissionForm) {
+        // ===============================================================
+    //  INICIO: LÓGICA DE VALIDACIÓN DEL FORMULARIO DE INSCRIPCIÓN
+    // ===============================================================
+
+    const allInputs = [...submissionForm.querySelectorAll('input[required], select[required], textarea[required]')];
+    const submitBtn = document.getElementById('submit-band-btn');
+
+    function checkFormValidity() {
+        const emailInput = document.getElementById('band-email');
+        const emailError = document.getElementById('email-error');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        let isEmailFormatValid = false; // Partimos de que el email no es válido
+
+        // --- LÓGICA DE VALIDACIÓN DE EMAIL INTEGRADA ---
+        if (emailInput.value.trim() === '') {
+            // Si el campo está vacío, no mostramos error de formato, pero la validación de "requerido" fallará.
+            emailError.textContent = '';
+            emailInput.classList.remove('border-red-500');
+            isEmailFormatValid = false; // No es válido porque está vacío
+        } else if (emailRegex.test(emailInput.value)) {
+            // Si el formato es correcto, ocultamos el error.
+            emailError.textContent = '';
+            emailInput.classList.remove('border-red-500');
+            isEmailFormatValid = true; // El formato es válido
+        } else {
+            // Si el formato es incorrecto, mostramos el error.
+            emailError.textContent = 'Formato de email incorrecto.';
+            emailInput.classList.add('border-red-500');
+            isEmailFormatValid = false; // El formato no es válido
+        }
+
+        // --- COMPROBACIONES GENERALES ---
+        // 1. Comprueba si todos los campos requeridos tienen contenido.
+        const areRequiredInputsFilled = allInputs.every(input => {
+            if (input.type === 'file') return input.files.length > 0;
+            return input.value.trim() !== '';
+        });
+
+        // 2. Comprueba que no haya mensajes de error en los archivos.
+        const areFilesValid = logoError.textContent === '' && photoError.textContent === '' && songError.textContent === '';
+
+        // El botón solo se activa si TODO es correcto.
+        submitBtn.disabled = !(areRequiredInputsFilled && areFilesValid && isEmailFormatValid);
+    }
+
+    allInputs.forEach(input => {
+        input.addEventListener('input', checkFormValidity);
+        input.addEventListener('change', checkFormValidity);
+    });
+
+    // ===============================================================
+    //  FIN: LÓGICA DE VALIDACIÓN
+    // ===============================================================
+    
+        // La lógica de envío se manejará en el futuro a través de la API
+        submissionForm.addEventListener('submit', handleBandSubmission);
+
+        const logoInput = document.getElementById('band-logo');
+        const photoInput = document.getElementById('band-photo');
+        const songInput = document.getElementById('band-song');
+        const logoPreview = document.getElementById('logo-preview');
+        const photoPreview = document.getElementById('photo-preview');
+        const songPreviewBox = document.getElementById('song-preview-box');
+        const songFileName = document.getElementById('song-file-name');
+        const logoError = document.getElementById('logo-error');
+        const photoError = document.getElementById('photo-error');
+        const songError = document.getElementById('song-error');
+        
+        const setupPreview = (input, preview) => {
+            input.addEventListener('change', () => {
+                // AÑADIDO: Validamos el archivo antes de hacer nada más
+                if (input.id === 'band-logo') {
+                    validateFileSize(input, logoError, 2);
+                } else if (input.id === 'band-photo') {
+                    validateFileSize(input, photoError, 3);
+                }
+
+                // AÑADIDO: Volvemos a comprobar todo el formulario para actualizar el botón.
+                checkFormValidity();
+
+                const file = input.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        preview.innerHTML = `<img src="${e.target.result}" alt="Vista previa">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        };
+        setupPreview(logoInput, logoPreview);
+        setupPreview(photoInput, photoPreview);
+
+        songInput.addEventListener('change', () => {
+            // AÑADIDO: Validamos la canción
+            validateFileSize(songInput, songError, 10);
+
+            // AÑADIDO: Volvemos a comprobar todo el formulario para actualizar el botón.
+            checkFormValidity();
+            
+             const file = songInput.files[0];
+             if(file) {
+                songFileName.textContent = file.name;
+                songPreviewBox.innerHTML = `<i class="fas fa-file-audio fa-2x text-green-500"></i>`;
+             } else {
+                songFileName.textContent = "";
+                songPreviewBox.innerHTML = `<i class="fas fa-music fa-2x"></i>`;
+             }
+        });
+    }
+    // --- INICIO DE LA VALIDACIÓN DE EMAIL EN TIEMPO REAL ---
+    const emailInput = document.getElementById('band-email');
+    if (emailInput) {
+        const emailError = document.getElementById('email-error');
+        
+        emailInput.addEventListener('input', () => {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (emailInput.value === '' || emailRegex.test(emailInput.value)) {
+                emailError.textContent = '';
+                emailInput.classList.remove('border-red-500');
+                emailInput.classList.add('border-gray-600');
+            } else {
+                emailError.textContent = 'Formato de email incorrecto.';
+                emailInput.classList.remove('border-gray-600');
+                emailInput.classList.add('border-red-500');
+            }
+            
+            // --- LÍNEA AÑADIDA ---
+            // Avisamos a la función principal para que re-evalúe el estado del botón.
+            checkFormValidity();
+        });
+    }
+    // --- FIN DE LA VALIDACIÓN DE EMAIL ---
+
+});
+
+// --- FUNCIONALIDAD ADMIN ---
+// NOTA: Toda esta sección queda PENDIENTE de reimplementación
+// para que funcione a través de la API segura. Las llamadas
+// a 'saveData' se eliminarán y se reemplazarán por llamadas 'fetch'
+// a endpoints de la API que requerirán un token de autenticación.
+
+// window.addBand = addBand;
+// ... (resto de funciones de admin)
+
+const loginModal = document.getElementById('login-modal');
+const adminLoginBtn = document.getElementById('admin-login-btn');
+const adminLogoutBtn = document.getElementById('admin-logout-btn');
+const closeModalBtn = document.getElementById('close-modal-btn');
+const loginForm = document.getElementById('login-form');
+const loginError = document.getElementById('login-error');
+
+adminLoginBtn.addEventListener('click', () => {
+    loginModal.classList.remove('hidden');
+    loginError.textContent = '';
+});
+closeModalBtn.addEventListener('click', () => loginModal.classList.add('hidden'));
+
+// El login real se implementará en el siguiente paso
+loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loginError.textContent = 'Función de login en desarrollo.';
+});
+
+adminLogoutBtn.addEventListener('click', () => {
+    isAdmin = false;
+    document.body.classList.remove('admin-mode');
+    adminLoginBtn.classList.remove('hidden');
+    adminLogoutBtn.classList.add('hidden');
+    toggleAdminView();
+});
+
+function toggleAdminView() {
+    const adminControls = document.querySelectorAll('.admin-controls');
+    const userViews = document.querySelectorAll('.user-view');
+    const resetBtn = document.getElementById('reset-data-btn');
+    
+    // El comportamiento correcto es mostrar u ocultar basado en la variable 'isAdmin'
+    if (isAdmin) {
+        adminControls.forEach(el => {
+            // Usamos 'display: inline-block' o 'display: block' según el elemento para asegurar visibilidad
+            const displayStyle = (el.tagName === 'BUTTON' || el.tagName === 'A') ? 'inline-block' : 'block';
+            el.style.display = displayStyle;
+        });
+        userViews.forEach(el => el.style.display = 'none');
+        if(resetBtn) resetBtn.style.display = 'inline-block';
+    } else {
+        adminControls.forEach(el => el.style.display = 'none');
+        userViews.forEach(el => el.style.display = 'block');
+        if(resetBtn) resetBtn.style.display = 'none';
+    }
+}
+
+
+// --- INICIALIZACIÓN ---
+function renderAll() {
+    renderLogo();
+    renderInfo();
+    renderBands();
+    renderNews();
+    renderQualification();
+    renderBracket();
+    renderSubmissions();
+    toggleAdminView();
+    setupParticipaButton();
+}
+// ===============================================================
+//  PASO 3: LÓGICA DE ADMINISTRADOR DEFINITIVA Y COMPLETA
+// ===============================================================
+
+/**
+ * Función central para realizar llamadas seguras a la API.
+ */
+async function callApi(endpoint, method, body) {
+    const token = getToken();
+    if (!token) {
+        alert("Sesión expirada. Por favor, inicia sesión de nuevo.");
+        throw new Error("Token no encontrado");
+    }
+    const config = {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    };
+    if (body) {
+        config.body = JSON.stringify(body);
+    }
+    const response = await fetch(API_BASE_URL + endpoint, config);
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Error en la petición a la API.');
+    }
+    // No todos los endpoints devuelven JSON, algunos solo un status 200 OK.
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.indexOf("application/json") !== -1) {
+        return response.json();
+    } else {
+        return { success: true };
+    }
+}
+
+/**
+ * Función genérica para editar cualquier campo de texto.
+ */
+function editText(button, key, isTextarea = false) {
+    if (!isAdmin) return; // Doble chequeo de seguridad
+    const parent = button.parentElement;
+    const keys = key.split(/[.\[\]]+/).filter(Boolean);
+    let originalValue = festivalData;
+    keys.forEach(k => { if (originalValue) originalValue = originalValue[k]; });
+    if (typeof originalValue === 'undefined') originalValue = '';
+
+    const input = isTextarea ? document.createElement('textarea') : document.createElement('input');
+    input.value = originalValue.toString().replace(/<br>/g, '\n');
+    input.className = 'w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white';
+    if (isTextarea) input.rows = 4;
+
+    const saveBtn = document.createElement('button');
+    saveBtn.innerHTML = '<i class="fas fa-check"></i>';
+    saveBtn.className = 'ml-2 bg-green-500 text-white px-2 py-1 rounded';
+    saveBtn.onclick = async () => {
+        try {
+            const newValue = isTextarea ? input.value.replace(/\n/g, '<br>') : input.value;
+            const topLevelKey = keys[0];
+            
+            // Si el campo a editar está dentro de 'bands', 'news' o 'bracket'
+            if (['bands', 'news', 'bracket'].includes(topLevelKey)) {
+                let dataCopy = JSON.parse(JSON.stringify(festivalData[topLevelKey]));
+                let current = dataCopy;
+                for (let i = 1; i < keys.length - 1; i++) {
+                    current = current[keys[i]];
+                }
+                current[keys[keys.length - 1]] = newValue;
+                await callApi(`/api/v1/data/${topLevelKey}`, 'PUT', dataCopy);
+            } else { // Si es un campo simple dentro de 'info'
+                await callApi('/api/v1/data/content', 'PATCH', { key, value: newValue });
+            }
+            await loadDataFromAPI();
+        } catch (error) {
+            alert(`Error al guardar: ${error.message}`);
+            renderAll();
+        }
+    };
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.innerHTML = '<i class="fas fa-times"></i>';
+    cancelBtn.className = 'ml-2 bg-red-500 text-white px-2 py-1 rounded';
+    cancelBtn.onclick = () => renderAll();
+
+    parent.replaceChildren(input, saveBtn, cancelBtn);
+    input.focus();
+}
+
+// --- RESTO DE FUNCIONES DE ADMINISTRADOR ---
+
+function exportBandsToXLS() {
+    if (!isAdmin) return; // Chequeo de seguridad
+
+    const bandsToExport = festivalData.bands.map(band => ({
+        "ID": band.id,
+        "Nombre": band.name,
+        "Provincia": band.province,
+        "Email": band.email,
+        "Estado": band.qualificationStatus,
+        "Nota (Admin)": band.rating === null ? 'N/A' : band.rating
+    }));
+
+    if (bandsToExport.length === 0) {
+        alert("No hay bandas para exportar.");
+        return;
+    }
+
+    const worksheet = XLSX.utils.json_to_sheet(bandsToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Bandas Inscritas");
+
+    // Generar el nombre del archivo con la fecha actual
+    const today = new Date();
+    const dateString = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`;
+    XLSX.writeFile(workbook, `Listado_Bandas_BSFEST_${dateString}.xlsx`);
+}
+
+function sortSubmissions(key) {
+    if (submissionsSortKey === key) {
+        // Si hacemos clic en la misma columna, invertimos la dirección
+        submissionsSortDir = submissionsSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+        // Si es una nueva columna, la establecemos y reiniciamos a ascendente
+        submissionsSortKey = key;
+        submissionsSortDir = 'asc';
+    }
+    // Volvemos a dibujar el panel de solicitudes para que aplique el nuevo orden
+    renderSubmissions();
+}
+function updateBracketFromQualification() {
+    if (!isAdmin || !festivalData.bands || !festivalData.bracket) return;
+
+    // --- PARTE 1: LÓGICA ORIGINAL (SE MANTIENE) ---
+    // Recopila las bandas que realmente están en la final.
+    const classifiedBands = festivalData.bands
+        .filter(band => band.qualificationStatus === 'EN LA FINAL')
+        .map(band => band.name);
+
+    const { octoFinals, semiFinals, final } = festivalData.bracket;
+    if (!octoFinals) return;
+
+    // Actualiza la primera ronda (octavos) y limpia a los ganadores si los equipos cambian.
+    for (let i = 0; i < 4; i++) {
+        const team1 = classifiedBands[i * 2] || null;
+        const team2 = classifiedBands[i * 2 + 1] || null;
+
+        // Si los equipos originales del enfrentamiento ya no están clasificados, se eliminan
+        // y se resetea el ganador de ese enfrentamiento.
+        if (octoFinals[i].team1 !== team1 || octoFinals[i].team2 !== team2) {
+            octoFinals[i].team1 = team1;
+            octoFinals[i].team2 = team2;
+            octoFinals[i].winner = null;
+        }
+    }
+
+    // --- PARTE 2: LÓGICA AÑADIDA (LA SOLUCIÓN) ---
+    // Ahora, recalcula las semifinales basándose en los ganadores (actualizados) de octavos.
+    
+    // 2.1 Limpiamos completamente las semifinales para evitar datos fantasma.
+    semiFinals.forEach(m => {
+        m.team1 = null;
+        m.team2 = null;
+        m.winner = null;
+    });
+
+    // 2.2 Rellenamos las semifinales con los ganadores de octavos.
+    semiFinals[0].team1 = octoFinals[0].winner;
+    semiFinals[0].team2 = octoFinals[1].winner;
+    semiFinals[1].team1 = octoFinals[2].winner;
+    semiFinals[1].team2 = octoFinals[3].winner;
+    
+    // 2.3 Finalmente, limpiamos y recalculamos la final.
+    final.forEach(m => {
+        m.team1 = null;
+        m.team2 = null;
+        m.winner = null;
+    });
+    final[0].team1 = semiFinals[0].winner;
+    final[0].team2 = semiFinals[1].winner;
+}
+async function handleBandSubmission(event) {
+    event.preventDefault();
+    const form = event.target;
+    const submitBtn = document.getElementById('submit-band-btn');
+    const errorDiv = document.getElementById('submission-error');
+    errorDiv.textContent = '';
+    
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Enviando...';
+
+    // Creamos un FormData para empaquetar todos los datos, incluyendo los archivos
+    const formData = new FormData();
+    formData.append('band_name', form['band-name'].value.trim());
+    formData.append('band_email', form['band-email'].value.trim().toLowerCase());
+    formData.append('band_province', form['band-province'].value);
+    formData.append('band_bio', form['band-bio'].value.trim());
+    formData.append('logo_file', form['band-logo'].files[0]);
+    formData.append('photo_file', form['band-photo'].files[0]);
+    formData.append('song_file', form['band-song'].files[0]);
+
+    try {
+        // Apuntamos al nuevo endpoint PÚBLICO y NO enviamos cabecera de autenticación
+        const response = await fetch(`${API_BASE_URL}/api/v1/submit-band`, {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.detail || 'El servidor rechazó la inscripción.');
+        }
+
+        // Si todo va bien, mostramos el mensaje de éxito
+        document.getElementById('band-submission-form').style.display = 'none';
+        document.getElementById('submission-success').classList.remove('hidden');
+        
+        // Opcional: recargar los datos para que el admin vea la nueva solicitud si está en la página
+        if (isAdmin) {
+            await loadDataFromAPI();
+        }
+
+    } catch (error) {
+        console.error("Error en la inscripción:", error);
+        errorDiv.textContent = `Hubo un error: ${error.message}. Inténtalo de nuevo.`;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Enviar Inscripción';
+    }
+}
+
+async function updateStatus(bandIndex, newStatus) {
+    let bandsCopy = JSON.parse(JSON.stringify(festivalData.bands));
+    bandsCopy[bandIndex].qualificationStatus = newStatus;
+    
+    try {
+        // PASO 1: Guardamos el nuevo estado de las bandas en la BBDD.
+        await callApi('/api/v1/data/bands', 'PUT', bandsCopy);
+        
+        // Actualizamos los datos locales para el siguiente paso.
+        festivalData.bands = bandsCopy;
+
+        // PASO 2: Recalculamos la estructura del bracket con los datos ya actualizados.
+        updateBracketFromQualification();
+
+        // PASO 3: Guardamos el bracket recién actualizado en la BBDD.
+        await callApi('/api/v1/data/bracket', 'PUT', festivalData.bracket);
+
+        // PASO FINAL: Recargamos todo desde la API para asegurar que la pantalla muestra la verdad.
+        await loadDataFromAPI();
+
+    } catch (error) {
+        alert(`Error al actualizar estado: ${error.message}`);
+        await loadDataFromAPI(); // Si algo falla, recargamos para evitar inconsistencias.
+    }
+}
+
+async function addBand() {
+    const newBand = {
+        id: festivalData.bands.length > 0 ? Math.max(...festivalData.bands.map(b => b.id)) + 1 : 1,
+        name: "Nueva Banda (Editar)",
+        photo: "https://placehold.co/600x400/1F2937/E5E7EB?text=Foto",
+        bio: "Haz clic para editar la biografía.",
+        logo: "https://placehold.co/100x100/374151/E5E7EB?text=Logo",
+        email: `nueva.banda.${Date.now()}@example.com`,
+        province: "Sin especificar",
+        qualificationStatus: "Maqueta recibida",
+        songUrl: null, rating: null
+    };
+    let bandsCopy = [...festivalData.bands, newBand];
+    try {
+        await callApi('/api/v1/data/bands', 'PUT', bandsCopy);
+        await loadDataFromAPI();
+    } catch (error) {
+        alert(`Error al añadir banda: ${error.message}`);
+    }
+}
+
+async function deleteBand(bandIndex) {
+    const bandName = festivalData.bands[bandIndex].name;
+    if (!confirm(`¿Estás seguro de que quieres eliminar a la banda "${bandName}"?`)) return;
+    let bandsCopy = festivalData.bands.filter((_, index) => index !== bandIndex);
+    try {
+        await callApi('/api/v1/data/bands', 'PUT', bandsCopy);
+        await loadDataFromAPI();
+    } catch (error) {
+        alert(`Error al eliminar banda: ${error.message}`);
+    }
+}
+
+async function updateWinner(matchIndex, round, winner) {
+    let bracketCopy = JSON.parse(JSON.stringify(festivalData.bracket));
+
+    // LÓGICA DE SELECCIÓN POR GRUPOS (PARA OCTAVOS Y SEMIFINALES) - Correcta.
+    if (round === 'octoFinals' || round === 'semiFinals') {
+        const matches = bracketCopy[round];
+        const winnerLimit = (round === 'octoFinals') ? 4 : 2; 
+
+        let existingWinnerIndex = -1;
+        for (let i = 0; i < matches.length; i++) {
+            if (matches[i].winner === winner) {
+                existingWinnerIndex = i;
+                break;
+            }
+        }
+
+        if (existingWinnerIndex !== -1) {
+            matches[existingWinnerIndex].winner = null;
+        } else {
+            const currentWinnerCount = matches.map(m => m.winner).filter(Boolean).length;
+            
+            if (currentWinnerCount < winnerLimit) {
+                let emptySlotIndex = -1;
+                for (let i = 0; i < matches.length; i++) {
+                    if (matches[i].winner === null) {
+                        emptySlotIndex = i;
+                        break;
+                    }
+                }
+                if (emptySlotIndex !== -1) {
+                    matches[emptySlotIndex].winner = winner;
+                }
+            } else {
+                alert(`Ya has seleccionado ${winnerLimit} bandas para la siguiente ronda. Deselecciona una para poder elegir esta.`);
+                return;
+            }
+        }
+    } else {
+        // LÓGICA ORIGINAL PARA LA FINAL - Correcta.
+        if (bracketCopy[round][matchIndex].winner === winner) {
+            bracketCopy[round][matchIndex].winner = '';
+        } else {
+            bracketCopy[round][matchIndex].winner = winner;
+        }
+    }
+
+    // --- RECALCULACIÓN GENERAL ---
+
+    // Rellenar semifinales con ganadores de octavos.
+    bracketCopy.semiFinals[0].team1 = bracketCopy.octoFinals[0].winner;
+    bracketCopy.semiFinals[0].team2 = bracketCopy.octoFinals[1].winner;
+    bracketCopy.semiFinals[1].team1 = bracketCopy.octoFinals[2].winner;
+    bracketCopy.semiFinals[1].team2 = bracketCopy.octoFinals[3].winner;
+
+    // --- INICIO DE LA CORRECCIÓN ---
+    // Hemos ELIMINADO las dos comprobaciones `if` que estaban aquí.
+    // Este era el "guardia de seguridad" que causaba el problema.
+    // --- FIN DE LA CORRECCIÓN ---
+
+    // Recoger a TODOS los ganadores de semifinales en una lista.
+    const semiWinners = bracketCopy.semiFinals.map(m => m.winner).filter(Boolean);
+
+    // Asignar los finalistas desde esa lista.
+    bracketCopy.final[0].team1 = semiWinners[0] || null;
+    bracketCopy.final[0].team2 = semiWinners[1] || null;
+    
+    // Limpiar el ganador de la final si los equipos han cambiado.
+    if (![bracketCopy.final[0].team1, bracketCopy.final[0].team2].includes(bracketCopy.final[0].winner)) {
+        bracketCopy.final[0].winner = null;
+    }
+    
+    try {
+        await callApi('/api/v1/data/bracket', 'PUT', bracketCopy);
+        await loadDataFromAPI();
+    } catch (error) {
+        alert(`Error al actualizar bracket: ${error.message}`);
+    }
+}
+
+async function updateRating(bandIndex, newRating) {
+    let bandsCopy = JSON.parse(JSON.stringify(festivalData.bands));
+    const band = bandsCopy[bandIndex];
+    if (band.rating === newRating) {
+        band.rating = null;
+    } else {
+        band.rating = newRating;
+    }
+    try {
+        await callApi('/api/v1/data/bands', 'PUT', bandsCopy);
+        await loadDataFromAPI();
+    } catch (error) {
+        alert(`Error al actualizar la nota: ${error.message}`);
+    }
+}
+
+// --- FUNCIONES DE SUBIDA Y GESTIÓN DE ARCHIVOS ---
+
+/**
+ * Inicia el proceso para cambiar una imagen (logo o foto).
+ */
+function editImage(button, key) {
+    if (!isAdmin) return;
+    const parent = button.parentElement;
+    let selectedFile = null;
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.className = 'w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.innerHTML = '<i class="fas fa-check"></i> Guardar';
+    saveBtn.className = 'mt-2 mr-2 bg-green-500 text-white px-3 py-1 rounded text-sm opacity-50 cursor-not-allowed';
+    saveBtn.disabled = true;
+
+    fileInput.onchange = (e) => {
+        if (e.target.files.length > 0) {
+            selectedFile = e.target.files[0];
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+    };
+    
+    saveBtn.onclick = () => {
+        if (selectedFile) {
+            // Pasamos el 'parent' para que la función de subida pueda mostrar el progreso ahí
+            handleFileUpload(selectedFile, key, parent);
+        }
+    };
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.textContent = 'Cancelar';
+    cancelBtn.className = 'mt-2 bg-red-500 text-white px-3 py-1 rounded text-sm';
+    cancelBtn.onclick = () => renderAll();
+
+    const editorContainer = document.createElement('div');
+    const buttonContainer = document.createElement('div');
+    buttonContainer.appendChild(saveBtn);
+    buttonContainer.appendChild(cancelBtn);
+
+    editorContainer.appendChild(fileInput);
+    editorContainer.appendChild(buttonContainer);
+    
+    parent.innerHTML = '';
+    parent.appendChild(editorContainer);
+}
+
+/**
+ * Inicia el proceso para subir una canción.
+ */
+function triggerUpload(bandIndex) {
+    if (!isAdmin) return;
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'audio/mpeg';
+    fileInput.onchange = (e) => {
+        if (e.target.files.length > 0) {
+            const key = `bands[${bandIndex}].songUrl`;
+            // ¡ESTA ES LA CORRECCIÓN CLAVE!
+            // Buscamos el div de progreso correcto por su ID y se lo pasamos a la función de subida.
+            const progressDiv = document.getElementById(`upload-progress-${bandIndex}`);
+            handleFileUpload(e.target.files[0], key, progressDiv);
+        }
+    };
+    fileInput.click();
+}
+
+/**
+ * Maneja la subida de un archivo (imagen o canción) a Firebase Storage.
+ */
+async function handleFileUpload(file, key, elementToUpdate) {
+    if (!file) return;
+
+    if (elementToUpdate) {
+        elementToUpdate.innerHTML = `<div class="text-center text-amber-500 p-2"><i class="fas fa-spinner fa-spin mr-2"></i>Preparando subida...</div>`;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    let path = 'uploads';
+    if (key.includes('.logo')) path = 'logos';
+    else if (key.includes('.photo')) path = 'photos';
+    else if (key.includes('.songUrl')) path = 'songs';
+    formData.append('path', path);
+
+    try {
+        const token = getToken();
+        if (!token) throw new Error("Token de sesión no encontrado.");
+
+        const response = await fetch(`${API_BASE_URL}/api/v1/upload-file`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.detail || 'El servidor rechazó el archivo.');
+        }
+
+        const result = await response.json();
+        const downloadURL = result.file_url;
+
+        const keys = key.split(/[.\[\]]+/).filter(Boolean);
+        const topLevelKey = keys[0];
+        let dataCopy = JSON.parse(JSON.stringify(festivalData[topLevelKey]));
+        let current = dataCopy;
+        for (let i = 1; i < keys.length - 1; i++) { current = current[keys[i]]; }
+        current[keys[keys.length - 1]] = downloadURL;
+
+        await callApi(`/api/v1/data/${topLevelKey}`, 'PUT', dataCopy);
+        await loadDataFromAPI();
+
+    } catch (error) {
+        console.error("Error en el proceso de subida:", error);
+        alert(`Error: ${error.message}`);
+        renderAll();
+    }
+}
+
+/**
+ * Elimina una canción de Firebase Storage y de la base de datos.
+ */
+async function deleteSong(bandIndex) {
+    if (!confirm("¿Seguro que quieres eliminar la canción de esta banda?")) return;
+    
+    const band = festivalData.bands[bandIndex];
+    if (!band.songUrl) return;
+
+    // 1. Eliminar de Firebase Storage
+    try {
+        const songRef = ref(storage, band.songUrl);
+        await deleteObject(songRef);
+    } catch (storageError) {
+        console.error("Error al eliminar de Storage (puede que ya no existiera):", storageError);
+    }
+    
+    // 2. Actualizar la base de datos a través de la API
+    try {
+        let bandsCopy = JSON.parse(JSON.stringify(festivalData.bands));
+        bandsCopy[bandIndex].songUrl = null;
+        await callApi('/api/v1/data/bands', 'PUT', bandsCopy);
+        await loadDataFromAPI();
+    } catch (apiError) {
+        alert(`Error al actualizar la base de datos: ${apiError.message}`);
+    }
+}
+
+// --- Exponer funciones al ámbito global ---
+window.editText = editText;
+window.updateStatus = updateStatus;
+window.deleteBand = deleteBand;
+window.addBand = addBand;
+window.updateWinner = updateWinner;
+window.editImage = editImage;
+window.deleteSong = deleteSong;
+window.triggerUpload = triggerUpload;
+window.updateRating = updateRating;
+window.sortSubmissions = sortSubmissions;
+window.renderSubmissions = renderSubmissions;
+window.handleStatusFilterChange = handleStatusFilterChange;
+window.clearStatusFilterAndRender = clearStatusFilterAndRender;
+
+
+
+// --- Lógica de la interfaz (Botón Participa, etc.) ---
+function setupParticipaButton() {
+    const infoSection = document.getElementById('info');
+    if (infoSection) {
+        infoSection.addEventListener('click', (e) => {
+            const participaBtn = e.target.closest('#info-participa-btn');
+            if (participaBtn) {
+                document.querySelector('.nav-link[data-target="participa"]').click();
+            }
+        });
+    }
+}
+
+// --- Modificación final a renderAll ---
+// Tenemos que asegurarnos de que la función original `renderAll` llame a setupParticipaButton
+// Busca tu función renderAll y asegúrate de que tiene esta línea al final.
+// Ejemplo:
+/*
+function renderAll() {
+    ... todas tus llamadas a render ...
+    toggleAdminView();
+    setupParticipaButton(); // AÑADIR ESTA LÍNEA AL FINAL
+}
+*/
+
+
+</script>
+</body>
+</html>
